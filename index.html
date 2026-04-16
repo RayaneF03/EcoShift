@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoShift — Vale S.A.</title>
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem("ecoshift_theme_v1");
+        const theme = (saved === "light" || saved === "dark")
+          ? saved
+          : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (_) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Eco<span>Shift</span></div>
+    <ul>
+      <li><a class="nav-link" href="#como-funciona">Sistema</a></li>
+      <li><a class="nav-link" href="#componentes">Componentes</a></li>
+      <li><a class="nav-link" href="#acoes">Ações</a></li>
+      <li><a class="nav-link" href="#monitoramento">Monitoramento</a></li>
+    </ul>
+    <div class="nav-controls">
+      <button class="btn-mini theme-toggle" id="theme-toggle" type="button" aria-label="Alternar tema">Modo
+        claro</button>
+      <div class="nav-badge">Vale S.A.</div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg">
+      <div class="hero-glow"></div>
+      <div class="hero-glow-2"></div>
+      <div class="hero-grid"></div>
+    </div>
+    <div class="hero-tag">Sistema Ciberfísico Embarcado · Operação Ferroviária</div>
+    <h1>Inteligência<em>térmica</em>embarcada.</h1>
+    <p class="hero-desc">
+      O EcoShift integra sensores térmicos, Edge AI e dissipação passiva nos truques ferroviários da Vale S.A. —
+      monitorando, decidindo e agindo em tempo real para proteger rolamentos e otimizar a operação.
+    </p>
+    <div class="hero-ctas">
+      <a href="#como-funciona" class="btn-primary">Como funciona</a>
+      <a href="#componentes" class="btn-outline">Ver componentes</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div id="stats" class="reveal-children">
+    <div class="stat-item">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Monitoramento contínuo<br>sem interrupções</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Camadas de resposta<br>automática integradas</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">RT</div>
+      <div class="stat-label">Processamento em<br>tempo real com Edge AI</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">↓</div>
+      <div class="stat-label">Redução de falhas e<br>custos de manutenção</div>
+    </div>
+  </div>
+
+  <!-- COMO FUNCIONA -->
+  <section id="como-funciona">
+    <div class="section-tag">Funcionamento</div>
+    <h2>Como o sistema <span>opera</span></h2>
+    <p class="section-lead">Uma arquitetura de três estágios — sensoriamento, processamento inteligente e ação
+      automática — embarcada diretamente no truque ferroviário.</p>
+
+    <div class="steps reveal-children">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-icon">🌡</div>
+        <h3>Medição contínua</h3>
+        <p>Sensores térmicos acoplados ao mancal dos rolamentos realizam leitura ininterrupta da temperatura, capturando
+          variações mínimas antes que se tornem críticas.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-icon">⚡</div>
+        <h3>Análise com Edge AI</h3>
+        <p>O microcontrolador embarcado processa os dados localmente, identificando padrões de aquecimento e
+          classificando o estado operacional com base em limiares e tendências térmicas.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-icon">🔄</div>
+        <h3>Ação e transmissão</h3>
+        <p>O sistema executa ações automáticas de resfriamento ou alertas enquanto envia os dados ao centro de
+          monitoramento remoto para supervisão e análise histórica.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPONENTES -->
+  <section id="componentes">
+    <div class="section-tag">Arquitetura</div>
+    <h2>Componentes do <span>EcoShift</span></h2>
+    <p class="section-lead">Cada elemento da arquitetura foi projetado para operar de forma integrada, garantindo
+      robustez em ambientes ferroviários de alta demanda.</p>
+
+    <div class="comp-grid reveal-children">
+      <div class="comp-card">
+        <div class="comp-label">Sensoriamento</div>
+        <h3>Sensores Térmicos</h3>
+        <p>Acoplados diretamente ao mancal dos rolamentos, realizam medição contínua da temperatura com alta precisão.
+          São a camada primária de coleta de dados do sistema, fornecendo entrada em tempo real ao microcontrolador.</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-label">Processamento</div>
+        <h3>Microcontrolador com Edge AI</h3>
+        <p>Núcleo inteligente do sistema. Processa os dados localmente, sem dependência de conectividade, identificando
+          padrões de aquecimento e classificando o estado operacional com base em limiares e tendências térmicas
+          definidos algoritmicamente.</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-label">Dissipação</div>
+        <h3>Dissipadores Industriais Passivos</h3>
+        <p>Sistema de dissipação térmica passiva que opera continuamente sem consumo energético adicional. Atua como
+          primeira linha de resposta em condições normais de operação.</p>
+      </div>
+      <div class="comp-card">
+        <div class="comp-label">Resfriamento Auxiliar</div>
+        <h3>Mecanismo Auxiliar de Resfriamento</h3>
+        <p>Acionado automaticamente pelo microcontrolador quando os padrões térmicos excedem limiares definidos.
+          Complementa a dissipação passiva em situações de carga elevada ou anomalias detectadas.</p>
+      </div>
+      <div class="comp-card wide">
+        <div class="comp-label">Integração</div>
+        <h3>Conectividade com Centro de Monitoramento</h3>
+        <p>Paralelamente às ações locais, o sistema transmite continuamente os dados coletados a um centro de
+          monitoramento centralizado. Isso habilita supervisão remota, construção de histórico analítico, identificação
+          de tendências de longo prazo e suporte à tomada de decisão estratégica sobre manutenção e operação da frota
+          ferroviária.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- AÇÕES AUTOMÁTICAS -->
+  <section id="acoes">
+    <div class="section-tag">Resposta Automática</div>
+    <h2>Ações <span>executadas</span> pelo sistema</h2>
+    <p class="section-lead">A partir da análise da Edge AI, o EcoShift executa respostas graduais e proporcionais ao
+      estado térmico identificado.</p>
+
+    <div class="actions-grid reveal-children">
+      <div class="action-card">
+        <div class="action-icon green">🟢</div>
+        <h3>Manutenção passiva</h3>
+        <p>Em condição normal, o sistema mantém a dissipação passiva ativa pelos dissipadores industriais, sem consumo
+          de energia adicional e sem intervenção externa. Operação silenciosa e contínua.</p>
+      </div>
+      <div class="action-card">
+        <div class="action-icon amber">⚠️</div>
+        <h3>Resfriamento auxiliar</h3>
+        <p>Quando padrões térmicos indicam risco moderado, o microcontrolador aciona automaticamente os mecanismos
+          auxiliares de resfriamento — reduzindo a temperatura antes que o limiar crítico seja atingido.</p>
+      </div>
+      <div class="action-card">
+        <div class="action-icon orange">🔔</div>
+        <h3>Alerta de manutenção</h3>
+        <p>Diante de tendências de aquecimento persistentes ou valores críticos, o sistema emite alertas de manutenção
+          preditiva ao centro de monitoramento, antecipando falhas e reduzindo custos operacionais.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MONITORAMENTO REMOTO -->
+  <section id="monitoramento">
+    <div class="section-tag">Supervisão</div>
+    <div class="monitor-layout">
+      <div>
+        <h2>Centro de monitoramento <span>remoto</span></h2>
+        <p class="section-lead" style="margin-bottom:40px;">Os dados coletados a bordo são transmitidos continuamente,
+          alimentando um centro de controle com visão completa da frota.</p>
+
+        <div class="control-panel reveal" id="control-panel">
+          <div class="panel-title">Registro operacional de leitura</div>
+          <form id="reading-form" class="panel-form">
+            <div class="panel-field">
+              <label for="asset-id">Truque</label>
+              <input id="asset-id" name="assetId" type="text" value="A-041" maxlength="12" required>
+            </div>
+            <div class="panel-field">
+              <label for="asset-position">Posição</label>
+              <select id="asset-position" name="position" required>
+                <option value="Mancal dianteiro">Mancal dianteiro</option>
+                <option value="Mancal traseiro">Mancal traseiro</option>
+              </select>
+            </div>
+            <div class="panel-field">
+              <label for="asset-temp">Temperatura (°C)</label>
+              <input id="asset-temp" name="temperature" type="number" min="0" max="160" step="0.1" value="42.3"
+                required>
+            </div>
+          </form>
+          <div class="panel-actions">
+            <button class="btn-primary" id="submit-reading" type="button">Registrar leitura</button>
+            <button class="btn-mini" id="export-readings" type="button">Exportar CSV</button>
+            <button class="btn-mini" id="clear-readings" type="button">Limpar histórico</button>
+          </div>
+          <div class="panel-status" id="panel-status">
+            <strong>Status:</strong> Sem eventos novos.
+          </div>
+        </div>
+
+        <div class="monitor-features reveal-children">
+          <div class="monitor-feat">
+            <div class="feat-dot"></div>
+            <div>
+              <h4>Supervisão em tempo real</h4>
+              <p>Acompanhamento contínuo do estado térmico de todos os truques da frota, com atualização instantânea dos
+                dados recebidos do campo.</p>
+            </div>
+          </div>
+          <div class="monitor-feat">
+            <div class="feat-dot"></div>
+            <div>
+              <h4>Análise histórica</h4>
+              <p>Construção de base de dados temporal para identificar tendências, sazonalidades e padrões recorrentes
+                de desgaste ou falha nos rolamentos.</p>
+            </div>
+          </div>
+          <div class="monitor-feat">
+            <div class="feat-dot amber"></div>
+            <div>
+              <h4>Suporte à tomada de decisão</h4>
+              <p>Dashboards e relatórios que subsidiam decisões de manutenção preventiva e planejamento operacional,
+                reduzindo paradas não programadas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOCK DASHBOARD -->
+      <div class="mock-dashboard reveal">
+        <div class="mock-header">
+          <div class="mock-title">EcoShift · Monitor</div>
+          <div class="mock-live">ao vivo</div>
+        </div>
+        <div class="mock-rows">
+          <div class="mock-row">
+            <div class="mock-row-label">Truque #A-041 · Mancal dianteiro</div>
+            <div class="mock-row-val ok">42.3°C ✓</div>
+          </div>
+          <div class="mock-row">
+            <div class="mock-row-label">Truque #A-042 · Mancal dianteiro</div>
+            <div class="mock-row-val ok">39.8°C ✓</div>
+          </div>
+          <div class="mock-row">
+            <div class="mock-row-label">Truque #B-018 · Mancal traseiro</div>
+            <div class="mock-row-val warn">67.1°C ⚠</div>
+          </div>
+          <div class="mock-row">
+            <div class="mock-row-label">Truque #B-019 · Mancal traseiro</div>
+            <div class="mock-row-val ok">44.5°C ✓</div>
+          </div>
+          <div class="mock-row">
+            <div class="mock-row-label">Truque #C-007 · Mancal dianteiro</div>
+            <div class="mock-row-val crit">88.6°C ✗</div>
+          </div>
+        </div>
+        <div class="mock-chart">
+          <div class="mock-bar" style="height:30%"></div>
+          <div class="mock-bar" style="height:45%"></div>
+          <div class="mock-bar" style="height:38%"></div>
+          <div class="mock-bar" style="height:55%"></div>
+          <div class="mock-bar" style="height:48%"></div>
+          <div class="mock-bar active" style="height:72%"></div>
+          <div class="mock-bar warn" style="height:85%"></div>
+          <div class="mock-bar warn" style="height:90%"></div>
+          <div class="mock-bar active" style="height:62%"></div>
+          <div class="mock-bar" style="height:44%"></div>
+          <div class="mock-bar" style="height:50%"></div>
+          <div class="mock-bar" style="height:40%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="monitor-lite reveal">
+      <div class="mini-map-card">
+        <div class="panel-title" style="margin-bottom:10px;">Mapa da ferrovia</div>
+        <svg id="rail-map" class="rail-map" viewBox="0 0 480 210" aria-label="Mapa interativo da ferrovia" role="img">
+          <path class="rail-line" data-route="norte" d="M30 45 L175 45 L285 72 L450 60"></path>
+          <path class="rail-line" data-route="central" d="M175 45 L205 110 L320 110"></path>
+          <path class="rail-line" data-route="sul" d="M42 170 L165 130 L320 110 L448 175"></path>
+
+          <g class="rail-node" data-route="norte" data-point="Pátio Norte">
+            <circle cx="30" cy="45" r="6"></circle>
+            <text x="14" y="30">Norte</text>
+          </g>
+          <g class="rail-node" data-route="central" data-point="Hub Central">
+            <circle cx="205" cy="110" r="6"></circle>
+            <text x="182" y="130">Hub</text>
+          </g>
+          <g class="rail-node" data-route="sul" data-point="Porto Sul">
+            <circle cx="448" cy="175" r="6"></circle>
+            <text x="420" y="195">Sul</text>
+          </g>
+          <g class="rail-node" data-route="norte" data-point="Terminal Leste">
+            <circle cx="450" cy="60" r="6"></circle>
+            <text x="404" y="44">Leste</text>
+          </g>
+        </svg>
+        <div id="route-selected" class="panel-status"><strong>Trecho:</strong> Norte</div>
+      </div>
+
+      <div class="mini-reports-card">
+        <div class="panel-title" style="margin-bottom:10px;">Relatórios</div>
+        <div class="mini-cols">
+          <div>
+            <div class="mini-subtitle">Trajetos</div>
+            <div id="trip-report-list" class="mini-list"></div>
+            <button id="export-trip-report" class="btn-mini" type="button">Exportar</button>
+          </div>
+          <div>
+            <div class="mini-subtitle">Drone</div>
+            <div id="drone-report-list" class="mini-list"></div>
+            <button id="open-drone-report" class="btn-mini" type="button" disabled>Abrir relatório</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OBJETIVOS -->
+  <section id="objetivos">
+    <div class="section-tag">Impacto</div>
+    <h2>O que o EcoShift <span>entrega</span></h2>
+    <p class="section-lead">Três objetivos estratégicos que orientam cada decisão de design do sistema.</p>
+
+    <div class="obj-grid reveal-children">
+      <div class="obj-card">
+        <div class="big-text">↓</div>
+        <h3>Redução de falhas</h3>
+        <p>A detecção precoce de anomalias térmicas permite intervenção antes da falha — eliminando paradas não
+          programadas e protegendo o patrimônio da frota.</p>
+      </div>
+      <div class="obj-card">
+        <div class="big-text">⚡</div>
+        <h3>Eficiência energética</h3>
+        <p>O sistema aciona recursos de resfriamento somente quando necessário, otimizando o consumo energético e
+          preservando os componentes auxiliares.</p>
+      </div>
+      <div class="obj-card">
+        <div class="big-text">✓</div>
+        <h3>Confiabilidade operacional</h3>
+        <p>Com monitoramento contínuo e resposta automática, a operação ferroviária ganha previsibilidade, segurança e
+          maior disponibilidade de ativos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Eco<span>Shift</span></div>
+    <div class="footer-copy">Desenvolvido para Vale S.A. · Sistema Ciberfísico Ferroviário</div>
+    <div class="footer-badge">Confidencial</div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+
+</html>
