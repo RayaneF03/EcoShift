@@ -501,6 +501,7 @@ h3 {
 /* ── COMPONENTES ── */
 #componentes {
   border-top: 1px solid var(--border);
+  padding-bottom: 32px;
 }
 
 .comp-grid {
@@ -582,6 +583,7 @@ h3 {
 /* ── ACOES AUTOMATICAS ── */
 #acoes {
   border-top: 1px solid var(--border);
+  padding-top: 32px;
 }
 
 .actions-grid {
@@ -1302,6 +1304,14 @@ footer {
 
   .comp-grid {
     grid-template-columns: 1fr;
+  }
+
+  #componentes {
+    padding-bottom: 24px;
+  }
+
+  #acoes {
+    padding-top: 24px;
   }
 
   .comp-card.wide {
