@@ -50,7 +50,7 @@
       <div class="hero-grid"></div>
     </div>
     <div class="hero-tag">Sistema Ciberfísico Embarcado · Operação Ferroviária</div>
-    <h1>Inteligência<em>térmica</em>embarcada.</h1>
+    <h1><span>Inteligência</span><em>térmica</em><span>embarcada.</span></h1>
     <p class="hero-desc">
       O EcoShift integra sensores térmicos, Edge AI e dissipação passiva nos truques ferroviários da Vale S.A. —
       monitorando, decidindo e agindo em tempo real para proteger rolamentos e otimizar a operação.
@@ -341,6 +341,54 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="bearing-maintenance-card reveal" id="bearing-maintenance-card">
+      <div class="panel-title">Durabilidade dos rolamentos</div>
+      <div class="bearing-form">
+        <div class="panel-field">
+          <label for="bearing-id">Rolamento</label>
+          <input id="bearing-id" type="text" value="RM-01" maxlength="12">
+        </div>
+        <div class="panel-field">
+          <label for="bearing-current-hours">Horas acumuladas</label>
+          <input id="bearing-current-hours" type="number" min="0" max="200000" step="10" value="12000">
+        </div>
+        <div class="panel-field">
+          <label for="bearing-design-life">Vida projetada (h)</label>
+          <input id="bearing-design-life" type="number" min="1000" max="300000" step="100" value="20000">
+        </div>
+        <div class="panel-field">
+          <label for="maintenance-date">Data de manutenção</label>
+          <input id="maintenance-date" type="date">
+        </div>
+      </div>
+
+      <div class="panel-actions">
+        <button class="btn-primary" id="calc-bearing-health" type="button">Calcular durabilidade</button>
+        <button class="btn-mini" id="clear-maintenance-schedule" type="button">Limpar agenda</button>
+      </div>
+
+      <div class="ai-controls">
+        <label class="ai-toggle" for="ai-monitor-toggle">
+          <input id="ai-monitor-toggle" type="checkbox" checked>
+          IA preditiva ativa
+        </label>
+        <div class="panel-field">
+          <label for="ai-mode">Modo da IA</label>
+          <select id="ai-mode">
+            <option value="critical-only">Somente crítico</option>
+            <option value="predictive" selected>Crítico + tendência</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bearing-metrics" id="bearing-metrics"></div>
+      <div class="panel-status" id="bearing-maint-status"><strong>Status:</strong> Aguardando cálculo.</div>
+      <div class="panel-status" id="ai-status"><strong>IA:</strong> Aguardando leituras para iniciar análise.</div>
+
+      <div class="mini-subtitle" style="margin-top:14px;">Agenda de manutenção</div>
+      <div id="maintenance-schedule-list" class="mini-list"></div>
     </div>
   </section>
 

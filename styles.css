@@ -268,12 +268,14 @@ h1 {
   max-width: 900px;
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 h1 em {
   font-style: normal;
   color: var(--green);
-  display: block;
 }
 
 .hero-desc {
@@ -697,6 +699,82 @@ h3 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
+}
+
+.bearing-maintenance-card {
+  margin-top: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.bearing-form {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.bearing-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ai-controls {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+
+.ai-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.ai-toggle input {
+  accent-color: var(--green);
+}
+
+.bearing-metric {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  padding: 10px;
+}
+
+.bearing-metric-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.bearing-metric-value {
+  font-size: 15px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.bearing-metric-value.ok {
+  color: var(--green);
+}
+
+.bearing-metric-value.warn {
+  color: var(--amber);
+}
+
+.bearing-metric-value.crit {
+  color: #ff6060;
 }
 
 .mini-map-card,
@@ -1236,6 +1314,15 @@ footer {
 
   .monitor-lite,
   .mini-cols {
+    grid-template-columns: 1fr;
+  }
+
+  .bearing-form,
+  .bearing-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-controls {
     grid-template-columns: 1fr;
   }
 

@@ -1,5 +1,7 @@
 const STORAGE_KEY = "ecoshift_readings_v1";
 const THEME_KEY = "ecoshift_theme_v1";
+const MAINTENANCE_KEY = "ecoshift_maintenance_v1";
+const AI_SETTINGS_KEY = "ecoshift_ai_settings_v1";
 const DEFAULT_READINGS = [
   {
     truck: "A-041",
@@ -50,6 +52,24 @@ const tripReportList = document.getElementById("trip-report-list");
 const droneReportList = document.getElementById("drone-report-list");
 const exportTripReport = document.getElementById("export-trip-report");
 const openDroneReport = document.getElementById("open-drone-report");
+const bearingIdInput = document.getElementById("bearing-id");
+const bearingCurrentHoursInput = document.getElementById(
+  "bearing-current-hours",
+);
+const bearingDesignLifeInput = document.getElementById("bearing-design-life");
+const maintenanceDateInput = document.getElementById("maintenance-date");
+const calcBearingHealthButton = document.getElementById("calc-bearing-health");
+const clearMaintenanceScheduleButton = document.getElementById(
+  "clear-maintenance-schedule",
+);
+const bearingMetrics = document.getElementById("bearing-metrics");
+const bearingMaintStatus = document.getElementById("bearing-maint-status");
+const maintenanceScheduleList = document.getElementById(
+  "maintenance-schedule-list",
+);
+const aiMonitorToggle = document.getElementById("ai-monitor-toggle");
+const aiModeSelect = document.getElementById("ai-mode");
+const aiStatus = document.getElementById("ai-status");
 
 const ROUTE_DATA = {
   norte: {
@@ -173,6 +193,8 @@ const ROUTE_DATA = {
 
 let currentRoute = "norte";
 let selectedDrone = null;
+let maintenanceSchedule = loadMaintenanceSchedule();
+let aiMonitorTimer = null;
 
 function setTheme(theme) {
   const nextTheme = theme === "light" ? "light" : "dark";
@@ -207,6 +229,45 @@ function loadReadings() {
   }
 }
 
+function loadMaintenanceSchedule() {
+  try {
+    const raw = localStorage.getItem(MAINTENANCE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed;
+  } catch {
+    return [];
+  }
+}
+
+function loadAISettings() {
+  const fallback = {
+    enabled: true,
+    mode: "predictive",
+  };
+
+  try {
+    const raw = localStorage.getItem(AI_SETTINGS_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return {
+      enabled: parsed.enabled !== false,
+      mode: parsed.mode === "critical-only" ? "critical-only" : "predictive",
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function saveAISettings(settings) {
+  localStorage.setItem(AI_SETTINGS_KEY, JSON.stringify(settings));
+}
+
+function saveMaintenanceSchedule(schedule) {
+  localStorage.setItem(MAINTENANCE_KEY, JSON.stringify(schedule));
+}
+
 function saveReadings(readings) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(readings));
 }
@@ -225,6 +286,330 @@ function levelLabel(level) {
 
 function formatTemp(temp) {
   return `${temp.toFixed(1)}°C`;
+}
+
+function formatDate(dateValue) {
+  return new Date(dateValue).toLocaleDateString("pt-BR");
+}
+
+function getLatestReading(items) {
+  return [...items].sort((a, b) => b.timestamp - a.timestamp)[0] || null;
+}
+
+function calculateBearingHealth({ temperature, currentHours, designLife }) {
+  const safeDesignLife = Math.max(1000, designLife);
+  const wearPercent = Math.min(100, (currentHours / safeDesignLife) * 100);
+  const thermalStressPercent = Math.min(
+    100,
+    Math.max(0, (temperature - 45) * 1.8),
+  );
+
+  const durabilityScore = Math.max(
+    0,
+    Math.min(100, 100 - wearPercent * 0.7 - thermalStressPercent * 0.3),
+  );
+
+  const wearHoursPenalty = Math.max(0, temperature - 60) * 25;
+  const remainingHours = Math.max(
+    0,
+    safeDesignLife - currentHours - wearHoursPenalty,
+  );
+  const level = getLevel(temperature);
+
+  const operationalHoursPerDay = 18;
+  const remainingDays = Math.ceil(remainingHours / operationalHoursPerDay);
+  const projectedCriticalDate = new Date();
+  projectedCriticalDate.setDate(
+    projectedCriticalDate.getDate() + remainingDays,
+  );
+
+  return {
+    durabilityScore,
+    wearPercent,
+    thermalStressPercent,
+    remainingHours,
+    remainingDays,
+    projectedCriticalDate,
+    level,
+  };
+}
+
+function renderMaintenanceSchedule() {
+  if (!maintenanceScheduleList) return;
+
+  if (maintenanceSchedule.length === 0) {
+    maintenanceScheduleList.innerHTML =
+      '<div class="mini-item"><div class="mini-item-meta">Nenhuma manutenção agendada.</div></div>';
+    return;
+  }
+
+  const ordered = [...maintenanceSchedule].sort(
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+  );
+
+  maintenanceScheduleList.innerHTML = ordered
+    .map(
+      (item) => `
+      <div class="mini-item">
+        <div class="mini-item-title">${item.bearingId} · Truque ${item.truck}</div>
+        <div class="mini-item-meta">${item.position} · ${formatTemp(item.temperature)}</div>
+        <div class="mini-item-meta">Manutenção: ${formatDate(item.date)}</div>
+      </div>
+    `,
+    )
+    .join("");
+}
+
+function upsertMaintenanceSchedule(item) {
+  const duplicate = maintenanceSchedule.some(
+    (entry) =>
+      entry.truck === item.truck &&
+      entry.position === item.position &&
+      entry.date === item.date,
+  );
+
+  if (duplicate) return false;
+
+  maintenanceSchedule.push(item);
+  saveMaintenanceSchedule(maintenanceSchedule);
+  renderMaintenanceSchedule();
+  return true;
+}
+
+function scheduleCriticalMaintenance(reading, options = {}) {
+  if (!maintenanceDateInput || !bearingIdInput || !bearingMaintStatus) return;
+
+  const fallbackDate = (() => {
+    const nextDay = new Date();
+    nextDay.setDate(nextDay.getDate() + 1);
+    return nextDay.toISOString().slice(0, 10);
+  })();
+
+  const targetDate = options.date || maintenanceDateInput.value || fallbackDate;
+  const bearingId = bearingIdInput.value.trim().toUpperCase() || "ROLAMENTO";
+
+  const inserted = upsertMaintenanceSchedule({
+    bearingId,
+    truck: reading.truck,
+    position: reading.position,
+    temperature: reading.temperature,
+    date: targetDate,
+    source: options.source || "manual",
+    createdAt: Date.now(),
+  });
+
+  if (inserted) {
+    bearingMaintStatus.innerHTML = `<strong>Status:</strong> Manutenção crítica agendada para ${formatDate(targetDate)} (${bearingId} · Truque ${reading.truck}).`;
+  } else {
+    bearingMaintStatus.innerHTML = `<strong>Status:</strong> Já existe manutenção para ${formatDate(targetDate)} (${bearingId} · Truque ${reading.truck}).`;
+  }
+}
+
+function estimateTemperatureTrend(assetReadings) {
+  if (!Array.isArray(assetReadings) || assetReadings.length < 3) {
+    return null;
+  }
+
+  const points = [...assetReadings]
+    .sort((a, b) => a.timestamp - b.timestamp)
+    .slice(-8)
+    .map((item) => ({
+      x: item.timestamp,
+      y: item.temperature,
+    }));
+
+  const n = points.length;
+  const sumX = points.reduce((acc, point) => acc + point.x, 0);
+  const sumY = points.reduce((acc, point) => acc + point.y, 0);
+  const sumXY = points.reduce((acc, point) => acc + point.x * point.y, 0);
+  const sumXX = points.reduce((acc, point) => acc + point.x * point.x, 0);
+
+  const denominator = n * sumXX - sumX * sumX;
+  if (denominator === 0) return null;
+
+  const slopeMs = (n * sumXY - sumX * sumY) / denominator;
+  const intercept = (sumY - slopeMs * sumX) / n;
+  const slopePerHour = slopeMs * 1000 * 60 * 60;
+
+  const currentTimestamp = points[points.length - 1].x;
+  const predictedTemp24h =
+    intercept + slopeMs * (currentTimestamp + 24 * 60 * 60 * 1000);
+
+  let estimatedCriticalDate = null;
+  if (slopePerHour > 0.05) {
+    const hoursToCritical = Math.max(
+      0,
+      (80 - points[points.length - 1].y) / slopePerHour,
+    );
+    if (Number.isFinite(hoursToCritical) && hoursToCritical <= 24 * 30) {
+      estimatedCriticalDate = new Date(
+        currentTimestamp + hoursToCritical * 60 * 60 * 1000,
+      );
+    }
+  }
+
+  return {
+    slopePerHour,
+    predictedTemp24h,
+    estimatedCriticalDate,
+  };
+}
+
+function getAssetReadingsForAI() {
+  const targetTruck = form?.assetId?.value?.trim()?.toUpperCase();
+  const targetPosition = form?.position?.value;
+
+  const filtered = readings
+    .filter((item) => {
+      if (!targetTruck || !targetPosition) return true;
+      return item.truck === targetTruck && item.position === targetPosition;
+    })
+    .sort((a, b) => a.timestamp - b.timestamp);
+
+  return filtered.length > 0
+    ? filtered
+    : [...readings].sort((a, b) => a.timestamp - b.timestamp);
+}
+
+function getAIPlannedDate(criticalDate) {
+  if (criticalDate instanceof Date && !Number.isNaN(criticalDate.getTime())) {
+    return criticalDate.toISOString().slice(0, 10);
+  }
+  const nextDay = new Date();
+  nextDay.setDate(nextDay.getDate() + 1);
+  return nextDay.toISOString().slice(0, 10);
+}
+
+function runAIMonitor(reason) {
+  if (!aiStatus) return;
+
+  const settings = loadAISettings();
+  if (!settings.enabled) {
+    aiStatus.innerHTML =
+      "<strong>IA:</strong> Monitoramento automático desativado.";
+    return;
+  }
+
+  const assetReadings = getAssetReadingsForAI();
+  const latest = assetReadings[assetReadings.length - 1];
+
+  if (!latest) {
+    aiStatus.innerHTML =
+      "<strong>IA:</strong> Sem leituras para análise preditiva.";
+    return;
+  }
+
+  const currentHours = Number(bearingCurrentHoursInput?.value || 0);
+  const designLife = Number(bearingDesignLifeInput?.value || 0);
+  const health = calculateBearingHealth({
+    temperature: latest.temperature,
+    currentHours,
+    designLife,
+  });
+
+  const trend = estimateTemperatureTrend(assetReadings);
+  const criticalNow = health.level === "crit";
+  const predictedCriticalSoon =
+    settings.mode === "predictive" &&
+    trend &&
+    ((trend.estimatedCriticalDate &&
+      trend.estimatedCriticalDate.getTime() - Date.now() <=
+        7 * 24 * 60 * 60 * 1000) ||
+      trend.predictedTemp24h >= 80);
+
+  if (criticalNow || predictedCriticalSoon) {
+    const plannedDate = getAIPlannedDate(
+      trend?.estimatedCriticalDate || health.projectedCriticalDate,
+    );
+    scheduleCriticalMaintenance(latest, {
+      date: plannedDate,
+      source: "ia",
+    });
+
+    const motivo = criticalNow
+      ? "nível crítico atual"
+      : "criticidade prevista por tendência";
+    aiStatus.innerHTML = `<strong>IA:</strong> Alerta por ${motivo}. Manutenção sugerida/agendada para ${formatDate(plannedDate)} (${reason}).`;
+    return;
+  }
+
+  const trendLabel = trend
+    ? `tendência ${trend.slopePerHour >= 0 ? "+" : ""}${trend.slopePerHour.toFixed(2)}°C/h`
+    : "tendência indisponível";
+
+  aiStatus.innerHTML = `<strong>IA:</strong> Operação estável, ${trendLabel} (${reason}).`;
+}
+
+function refreshAIMonitoring() {
+  const settings = loadAISettings();
+  if (aiMonitorTimer) {
+    clearInterval(aiMonitorTimer);
+    aiMonitorTimer = null;
+  }
+
+  if (!settings.enabled) return;
+  aiMonitorTimer = window.setInterval(
+    () => runAIMonitor("ciclo automático"),
+    15000,
+  );
+}
+
+function updateBearingPanel() {
+  if (
+    !bearingCurrentHoursInput ||
+    !bearingDesignLifeInput ||
+    !bearingMetrics ||
+    !bearingMaintStatus
+  ) {
+    return;
+  }
+
+  const latest = getLatestReading(readings);
+  if (!latest) return;
+
+  const currentHours = Number(bearingCurrentHoursInput.value);
+  const designLife = Number(bearingDesignLifeInput.value);
+
+  if (
+    Number.isNaN(currentHours) ||
+    Number.isNaN(designLife) ||
+    designLife <= 0
+  ) {
+    bearingMaintStatus.innerHTML =
+      "<strong>Status:</strong> Informe horas acumuladas e vida projetada válidas.";
+    return;
+  }
+
+  const result = calculateBearingHealth({
+    temperature: latest.temperature,
+    currentHours,
+    designLife,
+  });
+
+  bearingMetrics.innerHTML = `
+    <div class="bearing-metric">
+      <div class="bearing-metric-label">Índice de durabilidade</div>
+      <div class="bearing-metric-value ${result.level}">${result.durabilityScore.toFixed(1)}%</div>
+    </div>
+    <div class="bearing-metric">
+      <div class="bearing-metric-label">Desgaste acumulado</div>
+      <div class="bearing-metric-value">${result.wearPercent.toFixed(1)}%</div>
+    </div>
+    <div class="bearing-metric">
+      <div class="bearing-metric-label">Vida restante</div>
+      <div class="bearing-metric-value">${result.remainingHours.toFixed(0)} h</div>
+    </div>
+    <div class="bearing-metric">
+      <div class="bearing-metric-label">Data crítica estimada</div>
+      <div class="bearing-metric-value">${formatDate(result.projectedCriticalDate)}</div>
+    </div>
+  `;
+
+  if (result.level === "crit") {
+    scheduleCriticalMaintenance(latest);
+  } else {
+    bearingMaintStatus.innerHTML = `<strong>Status:</strong> ${levelLabel(result.level)}. Crítico previsto em ${formatDate(result.projectedCriticalDate)}.`;
+  }
 }
 
 function renderRows(readings) {
@@ -280,11 +665,12 @@ function updatePanelStatus(reading, source) {
 function render(readings) {
   renderRows(readings);
   renderChart(readings);
-  const latest = [...readings].sort((a, b) => b.timestamp - a.timestamp)[0];
+  const latest = getLatestReading(readings);
   if (latest) {
     updateActionCards(getLevel(latest.temperature));
     updatePanelStatus(latest, "Última leitura");
   }
+  updateBearingPanel();
 }
 
 function activeNavByScroll() {
@@ -383,8 +769,57 @@ function applyRoute(routeKey) {
 
 let readings = loadReadings();
 setTheme(getInitialTheme());
+const aiSettings = loadAISettings();
+
+if (aiMonitorToggle) aiMonitorToggle.checked = aiSettings.enabled;
+if (aiModeSelect) aiModeSelect.value = aiSettings.mode;
+
+renderMaintenanceSchedule();
 render(readings);
 applyRoute(currentRoute);
+runAIMonitor("inicialização");
+refreshAIMonitoring();
+
+if (calcBearingHealthButton) {
+  calcBearingHealthButton.addEventListener("click", () => {
+    updateBearingPanel();
+    runAIMonitor("análise manual");
+  });
+}
+
+if (clearMaintenanceScheduleButton) {
+  clearMaintenanceScheduleButton.addEventListener("click", () => {
+    const keep = window.confirm("Confirma limpeza da agenda de manutenção?");
+    if (!keep) return;
+    maintenanceSchedule = [];
+    saveMaintenanceSchedule(maintenanceSchedule);
+    renderMaintenanceSchedule();
+    if (bearingMaintStatus) {
+      bearingMaintStatus.innerHTML =
+        "<strong>Status:</strong> Agenda de manutenção limpa.";
+    }
+  });
+}
+
+if (aiMonitorToggle) {
+  aiMonitorToggle.addEventListener("change", () => {
+    const settings = loadAISettings();
+    settings.enabled = aiMonitorToggle.checked;
+    saveAISettings(settings);
+    refreshAIMonitoring();
+    runAIMonitor("mudança de configuração");
+  });
+}
+
+if (aiModeSelect) {
+  aiModeSelect.addEventListener("change", () => {
+    const settings = loadAISettings();
+    settings.mode =
+      aiModeSelect.value === "critical-only" ? "critical-only" : "predictive";
+    saveAISettings(settings);
+    runAIMonitor("ajuste de modo");
+  });
+}
 
 if (themeToggle) {
   themeToggle.addEventListener("click", () => {
@@ -472,6 +907,7 @@ submitButton.addEventListener("click", () => {
   saveReadings(readings);
   render(readings);
   updatePanelStatus(reading, "Leitura registrada");
+  runAIMonitor("nova leitura");
   form.temperature.value = temperature.toFixed(1);
 });
 
